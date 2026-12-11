@@ -28,15 +28,32 @@ export function truncate(s: string, maxLen = 100): string {
   return first.length > maxLen ? first.slice(0, maxLen) + "…" : first;
 }
 
+
+
 /** Lighten a hex colour for use as a background tint on label badges. */
-export function labelStyle(hex: string): { background: string; color: string } {
-  const r = parseInt(hex.slice(0, 2), 16);
-  const g = parseInt(hex.slice(2, 4), 16);
-  const b = parseInt(hex.slice(4, 6), 16);
-  // Perceived luminance
+export function labelStyle(hex: string): {
+  background: string;
+  color: string;
+} {
+  const normalized = hex.trim().replace(/^#/, "");
+
+  // Validate six-digit hexadecimal colours.
+  if (!/^[0-9a-fA-F]{6}$/.test(normalized)) {
+    return {
+      background: "#e5e7eb33",
+      color: "#374151",
+    };
+  }
+
+  const r = parseInt(normalized.slice(0, 2), 16);
+  const g = parseInt(normalized.slice(2, 4), 16);
+  const b = parseInt(normalized.slice(4, 6), 16);
+
+  // Calculate perceived luminance.
   const lum = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+
   return {
-    background: `#${hex}33`,          // 20% opacity tint
-    color: lum > 0.5 ? "#1a1a1a" : `#${hex}`,
+    background: `#${normalized}33`,
+    color: lum > 0.5 ? "#1a1a1a" : `#${normalized}`,
   };
 }
